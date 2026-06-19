@@ -1,0 +1,1358 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>네이버 카페형 포스팅 뷰어</title>
+  <style>
+    :root {
+      --naver: #03c75a;
+      --naver-dark: #019545;
+      --ink: #1f2328;
+      --muted: #667085;
+      --line: #dfe4ea;
+      --page: #f4f6f8;
+      --surface: #ffffff;
+      --soft: #f8fafb;
+      --blue: #2563eb;
+      --amber: #b45309;
+      --danger: #d92d20;
+      --shadow: 0 1px 2px rgba(16, 24, 40, 0.08);
+      --media-max: 580px;
+      --pair-img: 275px;
+      --pair-gap: 10px;
+      color-scheme: light;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      height: 100%;
+    }
+
+    body {
+      min-height: 100%;
+      margin: 0;
+      background: var(--page);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+      font-size: 15px;
+      letter-spacing: 0;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button,
+    input,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      min-height: 36px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+    }
+
+    button:hover {
+      border-color: #b8c3cf;
+      background: #f7f9fb;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+      background: var(--naver);
+      color: white;
+    }
+
+    .topbar-inner {
+      width: min(1120px, calc(100% - 32px));
+      min-height: 54px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: auto minmax(180px, 1fr) auto;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      border-radius: 6px;
+      background: white;
+      color: var(--naver-dark);
+      font-size: 17px;
+      font-weight: 900;
+    }
+
+    .search {
+      width: 100%;
+      height: 36px;
+      border: 0;
+      border-radius: 4px;
+      padding: 0 12px;
+      outline: none;
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--ink);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .top-actions button {
+      width: 36px;
+      padding: 0;
+      border-color: rgba(255, 255, 255, 0.45);
+      background: rgba(255, 255, 255, 0.16);
+      color: white;
+      font-size: 17px;
+    }
+
+    .layout {
+      width: min(1120px, calc(100% - 32px));
+      margin: 18px auto 48px;
+      display: grid;
+      grid-template-columns: 236px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .sidebar,
+    .article,
+    .import-panel {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .sidebar {
+      overflow: hidden;
+    }
+
+    .cafe-cover {
+      min-height: 118px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      background:
+        linear-gradient(145deg, rgba(3, 199, 90, 0.92), rgba(37, 99, 235, 0.78)),
+        repeating-linear-gradient(45deg, rgba(255,255,255,0.18) 0 8px, rgba(255,255,255,0.08) 8px 16px);
+      color: white;
+    }
+
+    .cafe-cover strong {
+      font-size: 19px;
+      line-height: 1.25;
+    }
+
+    .cafe-cover span {
+      margin-top: 6px;
+      color: rgba(255, 255, 255, 0.84);
+      font-size: 13px;
+    }
+
+    .side-section {
+      padding: 14px 16px;
+      border-top: 1px solid var(--line);
+    }
+
+    .side-title {
+      margin: 0 0 10px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .board-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .board-list li {
+      min-height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: #344054;
+      font-size: 14px;
+    }
+
+    .badge {
+      min-width: 28px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #eef4ff;
+      color: var(--blue);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .source-box {
+      word-break: break-all;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .source-box a {
+      color: var(--blue);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .article {
+      overflow: visible;
+    }
+
+    .article-head {
+      padding: 22px 28px 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .board-path {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      color: var(--naver-dark);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .article-title {
+      min-height: 43px;
+      margin: 0;
+      outline: 0;
+      color: #111827;
+      font-family: "NanumDasiSiJagHae", "NanumSquare", "NanumSquareWebFont", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+
+    .article-title:empty::before,
+    .post-body:empty::before,
+    .meta-editable:empty::before {
+      content: attr(data-placeholder);
+      color: #98a2b3;
+      font-weight: 400;
+    }
+
+    .author-row {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: 40px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #d1fae5, #dbeafe);
+      color: var(--naver-dark);
+      font-weight: 800;
+    }
+
+    .author-main {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .author-name {
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+
+    .meta-line {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .meta-editable {
+      min-width: 70px;
+      outline: 0;
+    }
+
+    .article-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .icon-button {
+      width: 36px;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+    }
+
+    .notice {
+      margin-top: 16px;
+      padding: 10px 12px;
+      border: 1px solid #fedf89;
+      border-radius: 6px;
+      background: #fffbeb;
+      color: #7a4b00;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .toolbar {
+      min-height: 48px;
+      padding: 8px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid var(--line);
+      background: var(--soft);
+    }
+
+    .toolbar button,
+    .import-actions button {
+      padding: 0 12px;
+    }
+
+    .primary {
+      border-color: var(--naver);
+      background: var(--naver);
+      color: white;
+      font-weight: 700;
+    }
+
+    .primary:hover {
+      border-color: var(--naver-dark);
+      background: var(--naver-dark);
+    }
+
+    .warn {
+      color: var(--amber);
+    }
+
+    .danger {
+      color: var(--danger);
+    }
+
+    .content-area {
+      padding: 28px;
+    }
+
+    .post-body {
+      min-height: 360px;
+      outline: 0;
+      color: #202124;
+      font-family: "NanumSquare", "NanumSquareWebFont", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+      font-size: 15px;
+      line-height: 1.8;
+      text-align: left;
+      overflow-wrap: anywhere;
+    }
+
+    .post-body img {
+      display: block;
+      width: auto;
+      max-width: 100%;
+      height: auto;
+      margin: 0 auto;
+      object-fit: contain;
+      border-radius: 0;
+    }
+
+    .post-body div:has(> a > img) {
+      text-align: center;
+    }
+
+    .post-body a:has(> img) {
+      display: block;
+      width: fit-content;
+      max-width: min(100%, var(--media-max));
+      margin: 16px auto;
+      line-height: 0;
+      vertical-align: top;
+    }
+
+    .post-body div:has(> div:nth-child(1) > a > img):has(> div:nth-child(2) > a > img) {
+      width: min(100%, var(--media-max));
+      margin: 16px auto 10px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      justify-content: center;
+      align-items: flex-start;
+      gap: var(--pair-gap);
+      text-align: center;
+      overflow: visible;
+    }
+
+    .post-body div:has(> div:nth-child(1) > a > img):has(> div:nth-child(2) > a > img) > div {
+      width: 100%;
+      min-width: 0;
+    }
+
+    .post-body div:has(> div:nth-child(1) > a > img):has(> div:nth-child(2) > a > img) > div > a {
+      width: 100%;
+      max-width: var(--pair-img);
+      margin: 0 auto;
+    }
+
+    .post-body div:has(> div:nth-child(1) > a > img):has(> div:nth-child(2) > a > img) > div > a > img {
+      width: 100%;
+      max-width: var(--pair-img);
+      height: auto;
+    }
+
+    .post-body p {
+      min-height: 1.8em;
+      margin: 0;
+    }
+
+    .post-body b {
+      font-weight: inherit;
+    }
+
+    .post-body .post-lead {
+      color: #14171f;
+      font-size: 16px;
+      font-weight: 650;
+      line-height: 1.75;
+    }
+
+    .post-body .post-hero-line {
+      margin: 2px 0 1px;
+      color: #111827;
+      font-size: 19px;
+      font-weight: 800;
+      line-height: 1.58;
+    }
+
+    .post-body .post-kicker {
+      margin-top: 10px;
+      color: #12633d;
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.7;
+    }
+
+    .post-body .post-pivot,
+    .post-body .post-point,
+    .post-body .post-quote,
+    .post-body .post-scene,
+    .post-body .post-climax,
+    .post-body .post-closing {
+      color: #151922;
+    }
+
+    .post-body .post-pivot {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.75;
+    }
+
+    .post-body .post-point {
+      font-size: 16px;
+      font-weight: 750;
+      line-height: 1.75;
+    }
+
+    .post-body .post-quote {
+      color: #303642;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.75;
+    }
+
+    .post-body .post-scene {
+      color: #42345f;
+      font-size: 17px;
+      font-weight: 800;
+      line-height: 1.68;
+    }
+
+    .post-body .post-climax {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.76;
+    }
+
+    .post-body .post-closing {
+      font-size: 16px;
+      font-weight: 650;
+      line-height: 1.76;
+    }
+
+    .post-body .post-key,
+    .post-body .post-name,
+    .post-body .post-count {
+      font-weight: 800;
+    }
+
+    .post-body .post-red {
+      color: #a33a2c;
+      font-weight: 800;
+    }
+
+    .post-body .post-purple {
+      color: #5d4a8f;
+      font-weight: 800;
+    }
+
+    .post-body .post-dark {
+      color: #111827;
+      font-weight: 800;
+      text-decoration: underline;
+      text-decoration-color: rgba(17, 24, 39, 0.26);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 4px;
+    }
+
+    .post-body .post-count {
+      color: #047857;
+    }
+
+    .post-body .post-caption b {
+      font-weight: 600;
+    }
+
+    .post-body .post-signature b {
+      font-weight: 700;
+    }
+
+    .post-body .post-caption {
+      max-width: var(--media-max);
+      margin-top: 4px;
+      margin-right: auto;
+      margin-bottom: 12px;
+      margin-left: auto;
+    }
+
+    .post-body .post-caption p {
+      min-height: 0;
+      color: #666;
+      font-size: 13px;
+      line-height: 1.55;
+      text-align: center;
+    }
+
+    .post-body .post-signature {
+      min-height: 1.8em;
+      color: #8a837e;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+      font-size: 15px;
+      line-height: 1.8;
+      text-align: center;
+    }
+
+    .post-body h2,
+    .post-body h3 {
+      margin: 1.7em 0 0.7em;
+      line-height: 1.35;
+    }
+
+    .attachment-bar {
+      margin-top: 26px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+
+    .attachment-title {
+      margin: 0 0 10px;
+      color: #344054;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .attachment-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 8px;
+    }
+
+    .attachment-list li {
+      min-height: 38px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: #fcfcfd;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .comments {
+      padding: 18px 28px 24px;
+      border-top: 8px solid var(--page);
+    }
+
+    .comments-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: #344054;
+      font-weight: 800;
+    }
+
+    .comment-empty {
+      margin-top: 14px;
+      padding: 18px;
+      border: 1px dashed #cbd5e1;
+      border-radius: 6px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .import-panel {
+      margin-top: 16px;
+      overflow: hidden;
+    }
+
+    .import-head {
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--line);
+      background: #fbfcfd;
+    }
+
+    .import-head strong {
+      font-size: 15px;
+    }
+
+    .import-body {
+      padding: 16px 18px 18px;
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .field {
+      display: grid;
+      gap: 5px;
+    }
+
+    .field label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .field input,
+    .import-textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      background: white;
+      color: var(--ink);
+      outline: 0;
+    }
+
+    .field input {
+      height: 36px;
+      padding: 0 10px;
+    }
+
+    .field input:focus,
+    .import-textarea:focus,
+    [contenteditable="true"]:focus {
+      border-color: rgba(3, 199, 90, 0.55);
+      box-shadow: 0 0 0 3px rgba(3, 199, 90, 0.14);
+    }
+
+    .import-textarea {
+      min-height: 180px;
+      padding: 12px;
+      resize: vertical;
+      line-height: 1.55;
+    }
+
+    .import-actions {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .status {
+      min-height: 20px;
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .status[data-tone="ok"] {
+      color: var(--naver-dark);
+    }
+
+    .status[data-tone="warn"] {
+      color: var(--amber);
+    }
+
+    .status[data-tone="bad"] {
+      color: var(--danger);
+    }
+
+    .preview-lock [contenteditable="true"] {
+      box-shadow: none !important;
+    }
+
+    .preview-lock .toolbar,
+    .preview-lock .import-panel,
+    .preview-lock .notice {
+      display: none;
+    }
+
+    @media (max-width: 860px) {
+      .topbar-inner {
+        grid-template-columns: 1fr auto;
+      }
+
+      .search {
+        grid-column: 1 / -1;
+        order: 3;
+        margin-bottom: 10px;
+      }
+
+      .layout {
+        grid-template-columns: 1fr;
+        width: min(100% - 20px, 720px);
+        margin-top: 10px;
+      }
+
+      .sidebar {
+        order: 2;
+      }
+
+      .author-row {
+        grid-template-columns: 40px minmax(0, 1fr);
+      }
+
+      .article-actions {
+        grid-column: 1 / -1;
+        justify-content: flex-end;
+      }
+
+      .field-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .article-head,
+      .content-area,
+      .comments {
+        padding-left: 18px;
+        padding-right: 18px;
+      }
+
+      .toolbar {
+        padding-left: 18px;
+        padding-right: 18px;
+      }
+
+      .post-body .post-lead,
+      .post-body .post-pivot,
+      .post-body .post-point,
+      .post-body .post-quote,
+      .post-body .post-climax,
+      .post-body .post-closing {
+        font-size: 15.5px;
+      }
+
+      .post-body .post-hero-line {
+        font-size: 18px;
+      }
+
+      .post-body .post-scene {
+        font-size: 16.5px;
+      }
+
+      .post-body a:has(> img) {
+        margin-top: 12px;
+        margin-bottom: 12px;
+      }
+
+      .post-body div:has(> div:nth-child(1) > a > img):has(> div:nth-child(2) > a > img) {
+        width: min(100%, var(--pair-img));
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+    }
+
+    @media print {
+      body {
+        background: white;
+      }
+
+      .topbar,
+      .sidebar,
+      .toolbar,
+      .import-panel,
+      .notice,
+      .comments {
+        display: none !important;
+      }
+
+      .layout {
+        display: block;
+        width: 100%;
+        margin: 0;
+      }
+
+      .article {
+        border: 0;
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#" aria-label="카페형 포스팅 뷰어">
+        <span class="brand-mark">C</span>
+        <span>카페형 포스팅 뷰어</span>
+      </a>
+      <input class="search" type="search" placeholder="글 안에서 찾기" aria-label="글 안에서 찾기" id="searchBox">
+      <div class="top-actions">
+        <button type="button" title="인쇄" aria-label="인쇄" id="printBtn">⎙</button>
+        <button type="button" title="초기화" aria-label="초기화" id="resetTopBtn">↺</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout" id="app">
+    <aside class="sidebar">
+      <div class="cafe-cover">
+        <strong>아이작의 숲</strong>
+        <span>원문 수정 준비 공간</span>
+      </div>
+      <section class="side-section">
+        <p class="side-title">게시판</p>
+        <ul class="board-list">
+          <li><span>전체글보기</span><span class="badge">1</span></li>
+          <li><span>수정 대기</span><span class="badge">1</span></li>
+          <li><span>첨부 확인</span><span class="badge">0</span></li>
+          <li><span>댓글 확인</span><span class="badge">0</span></li>
+        </ul>
+      </section>
+      <section class="side-section">
+        <p class="side-title">원문</p>
+        <div class="source-box">
+          <a id="sourceLink" href="https://blog.naver.com/forestofisaac/224049275496" target="_blank" rel="noreferrer">blog.naver.com/forestofisaac/224049275496</a>
+        </div>
+      </section>
+      <section class="side-section">
+        <p class="side-title">프레임</p>
+        <div class="source-box">
+          <a id="frameLink" href="https://blog.naver.com/PostView.naver?blogId=forestofisaac&amp;logNo=224049275496&amp;redirect=Dlog&amp;widgetTypeCall=true&amp;noTrackingCode=true&amp;directAccess=false" target="_blank" rel="noreferrer">PostView.naver iframe</a>
+        </div>
+      </section>
+    </aside>
+
+    <div>
+      <article class="article">
+        <header class="article-head">
+          <nav class="board-path" aria-label="게시판 경로">
+            <span>카페</span>
+            <span>›</span>
+            <span>수정 대기</span>
+          </nav>
+          <h1 class="article-title" id="postTitle" contenteditable="true" spellcheck="false" data-placeholder="제목을 여기에 붙여넣으세요"></h1>
+          <div class="author-row">
+            <div class="avatar" aria-hidden="true">숲</div>
+            <div class="author-main">
+              <div class="author-name" id="authorName" contenteditable="true" spellcheck="false">forestofisaac</div>
+              <div class="meta-line">
+                <span id="postDate" class="meta-editable" contenteditable="true" spellcheck="false" data-placeholder="작성일"></span>
+                <span>조회 <span id="viewCount" class="meta-editable" contenteditable="true" spellcheck="false">-</span></span>
+                <span>댓글 <span id="commentCount" class="meta-editable" contenteditable="true" spellcheck="false">0</span></span>
+              </div>
+            </div>
+            <div class="article-actions" aria-label="글 작업">
+              <button class="icon-button" type="button" title="본문을 텍스트로 복사" aria-label="본문을 텍스트로 복사" id="copyTextBtn">⧉</button>
+              <button class="icon-button" type="button" title="JSON으로 내려받기" aria-label="JSON으로 내려받기" id="downloadBtn">⇩</button>
+            </div>
+          </div>
+          <div class="notice">
+            수정 요청을 받은 원문을 로컬 편집용으로 가져온 상태입니다. 이 화면에서 본문과 메타 정보를 확인하고 필요한 부분을 다듬을 수 있습니다.
+          </div>
+        </header>
+
+        <div class="toolbar" aria-label="편집 도구">
+          <button type="button" class="primary" id="editBtn">편집</button>
+          <button type="button" id="previewBtn">미리보기</button>
+          <button type="button" id="copyHtmlBtn">HTML 복사</button>
+          <button type="button" id="clearBodyBtn" class="danger">본문 비우기</button>
+        </div>
+
+        <section class="content-area">
+          <div class="post-body" id="postBody" contenteditable="true" spellcheck="false" data-placeholder="본문 전체를 여기에 붙여넣으세요. 이미지가 포함된 HTML도 붙여넣을 수 있습니다."></div>
+
+          <div class="attachment-bar">
+            <p class="attachment-title">첨부/이미지 확인</p>
+            <ul class="attachment-list" id="attachmentList">
+              <li><span>첨부 항목 없음</span><span>대기</span></li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="comments">
+          <div class="comments-head">
+            <span>댓글 <span id="commentCountMirror">0</span></span>
+            <button type="button" id="syncCommentBtn">동기화</button>
+          </div>
+          <div class="comment-empty">댓글은 원문에서 별도로 확인해 주세요.</div>
+        </section>
+      </article>
+
+      <section class="import-panel" aria-label="가져오기">
+        <div class="import-head">
+          <strong>가져오기</strong>
+          <button type="button" id="loadTemplateBtn">템플릿</button>
+        </div>
+        <div class="import-body">
+          <div class="field-grid">
+            <div class="field">
+              <label for="sourceUrlInput">원문 URL</label>
+              <input id="sourceUrlInput" type="url" value="https://blog.naver.com/forestofisaac/224049275496">
+            </div>
+            <div class="field">
+              <label for="frameUrlInput">PostView URL</label>
+              <input id="frameUrlInput" type="url" value="https://blog.naver.com/PostView.naver?blogId=forestofisaac&amp;logNo=224049275496&amp;redirect=Dlog&amp;widgetTypeCall=true&amp;noTrackingCode=true&amp;directAccess=false">
+            </div>
+          </div>
+          <textarea class="import-textarea" id="importText" placeholder="권한이 있는 원문 HTML, 일반 텍스트, 또는 JSON 템플릿을 붙여넣으세요."></textarea>
+          <div class="import-actions">
+            <button type="button" class="primary" id="applyTextBtn">텍스트 적용</button>
+            <button type="button" id="applyHtmlBtn">HTML 적용</button>
+            <button type="button" id="applyJsonBtn">JSON 적용</button>
+            <button type="button" id="saveLocalBtn">저장</button>
+            <button type="button" id="loadLocalBtn">불러오기</button>
+          </div>
+          <div class="status" id="status" role="status" aria-live="polite"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="post-data.js"></script>
+  <script>
+    const storageKey = "naver-cafe-post-viewer:forestofisaac:224049275496:v3";
+    const el = {
+      app: document.getElementById("app"),
+      title: document.getElementById("postTitle"),
+      author: document.getElementById("authorName"),
+      date: document.getElementById("postDate"),
+      views: document.getElementById("viewCount"),
+      comments: document.getElementById("commentCount"),
+      commentsMirror: document.getElementById("commentCountMirror"),
+      body: document.getElementById("postBody"),
+      attachments: document.getElementById("attachmentList"),
+      sourceLink: document.getElementById("sourceLink"),
+      frameLink: document.getElementById("frameLink"),
+      sourceUrlInput: document.getElementById("sourceUrlInput"),
+      frameUrlInput: document.getElementById("frameUrlInput"),
+      importText: document.getElementById("importText"),
+      status: document.getElementById("status"),
+      search: document.getElementById("searchBox")
+    };
+
+    const template = {
+      title: "",
+      author: "forestofisaac",
+      date: "",
+      views: "",
+      comments: "0",
+      sourceUrl: "https://blog.naver.com/forestofisaac/224049275496",
+      frameUrl: "https://blog.naver.com/PostView.naver?blogId=forestofisaac&logNo=224049275496&redirect=Dlog&widgetTypeCall=true&noTrackingCode=true&directAccess=false",
+      bodyHtml: "",
+      attachments: []
+    };
+
+    function setStatus(message, tone = "") {
+      el.status.textContent = message;
+      el.status.dataset.tone = tone;
+    }
+
+    function normalizeUrl(value) {
+      return String(value || "").trim();
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function textToHtml(value) {
+      const safe = escapeHtml(value || "").trim();
+      if (!safe) return "";
+      return safe
+        .split(/\n{2,}/)
+        .map(block => `<p>${block.replace(/\n/g, "<br>")}</p>`)
+        .join("");
+    }
+
+    function safeUrl(value, allowHash = false) {
+      const raw = String(value || "").trim();
+      if (allowHash && raw.startsWith("#")) return raw;
+      if (/^\.?\/?assets\/images\/[-\w.]+$/i.test(raw)) return raw;
+      try {
+        const url = new URL(raw, window.location.href);
+        return ["http:", "https:"].includes(url.protocol) ? url.href : "";
+      } catch {
+        return "";
+      }
+    }
+
+    function sanitizePastedHtml(html) {
+      const templateEl = document.createElement("template");
+      templateEl.innerHTML = html || "";
+      const allowedTags = new Set([
+        "A", "B", "BLOCKQUOTE", "BR", "CODE", "DIV", "EM", "FIGCAPTION", "FIGURE",
+        "H2", "H3", "H4", "HR", "I", "IMG", "LI", "OL", "P", "PRE", "S", "SPAN",
+        "STRONG", "TABLE", "TBODY", "TD", "TH", "THEAD", "TR", "U", "UL"
+      ]);
+      const allowedClasses = new Set([
+        "post-caption", "post-signature",
+        "post-lead", "post-hero-line", "post-kicker", "post-pivot",
+        "post-point", "post-quote", "post-scene", "post-climax", "post-closing",
+        "post-key", "post-name", "post-red", "post-purple", "post-dark", "post-count"
+      ]);
+      const removeWithChildren = new Set([
+        "AUDIO", "BUTTON", "CANVAS", "EMBED", "FORM", "IFRAME", "INPUT", "LINK",
+        "MATH", "META", "OBJECT", "OPTION", "PICTURE", "SCRIPT", "SELECT", "SOURCE",
+        "STYLE", "SVG", "TEXTAREA", "VIDEO"
+      ]);
+
+      function clean(parent) {
+        [...parent.childNodes].forEach(child => {
+          if (child.nodeType !== Node.ELEMENT_NODE) return;
+          if (removeWithChildren.has(child.tagName)) {
+            child.remove();
+            return;
+          }
+          clean(child);
+          if (!allowedTags.has(child.tagName)) {
+            const fragment = document.createDocumentFragment();
+            while (child.firstChild) fragment.appendChild(child.firstChild);
+            child.replaceWith(fragment);
+            return;
+          }
+
+          const attrs = {};
+          if (child.tagName === "A") {
+            const href = safeUrl(child.getAttribute("href"), true);
+            if (href) {
+              attrs.href = href;
+              attrs.target = "_blank";
+              attrs.rel = "noreferrer noopener";
+            }
+          }
+          if (child.tagName === "IMG") {
+            const src = safeUrl(child.getAttribute("src"));
+            if (!src) {
+              child.remove();
+              return;
+            }
+            attrs.src = src;
+            attrs.alt = child.getAttribute("alt") || "";
+            attrs.loading = "lazy";
+            attrs.referrerpolicy = "no-referrer";
+          }
+          const safeClasses = [...child.classList].filter(name => allowedClasses.has(name));
+          if (safeClasses.length) attrs.class = safeClasses.join(" ");
+          [...child.attributes].forEach(attr => child.removeAttribute(attr.name));
+          Object.entries(attrs).forEach(([name, value]) => child.setAttribute(name, value));
+        });
+      }
+
+      clean(templateEl.content);
+      return templateEl.innerHTML;
+    }
+
+    function collectData() {
+      return {
+        title: el.title.textContent.trim(),
+        author: el.author.textContent.trim(),
+        date: el.date.textContent.trim(),
+        views: el.views.textContent.trim(),
+        comments: el.comments.textContent.trim(),
+        sourceUrl: normalizeUrl(el.sourceUrlInput.value),
+        frameUrl: normalizeUrl(el.frameUrlInput.value),
+        bodyHtml: el.body.innerHTML.trim(),
+        attachments: [...el.attachments.querySelectorAll("li")].map(item => ({
+          name: item.children[0]?.textContent.trim() || "",
+          status: item.children[1]?.textContent.trim() || ""
+        })).filter(item => item.name && item.name !== "첨부 항목 없음")
+      };
+    }
+
+    function applyData(data) {
+      const next = { ...template, ...(data || {}) };
+      el.title.textContent = next.title || "";
+      el.author.textContent = next.author || "forestofisaac";
+      el.date.textContent = next.date || "";
+      el.views.textContent = next.views || "-";
+      el.comments.textContent = next.comments || "0";
+      el.commentsMirror.textContent = next.comments || "0";
+      el.sourceUrlInput.value = next.sourceUrl || template.sourceUrl;
+      el.frameUrlInput.value = next.frameUrl || template.frameUrl;
+      el.sourceLink.href = el.sourceUrlInput.value;
+      el.sourceLink.textContent = el.sourceUrlInput.value.replace(/^https?:\/\//, "");
+      el.frameLink.href = el.frameUrlInput.value;
+      el.body.innerHTML = sanitizePastedHtml(next.bodyHtml || "");
+      renderAttachments(next.attachments || []);
+    }
+
+    function renderAttachments(items) {
+      el.attachments.innerHTML = "";
+      const list = Array.isArray(items) ? items.filter(Boolean) : [];
+      if (!list.length) {
+        el.attachments.innerHTML = "<li><span>첨부 항목 없음</span><span>대기</span></li>";
+        return;
+      }
+      list.forEach(item => {
+        const li = document.createElement("li");
+        const name = document.createElement("span");
+        const status = document.createElement("span");
+        name.textContent = item.name || String(item);
+        status.textContent = item.status || "확인";
+        li.append(name, status);
+        el.attachments.append(li);
+      });
+    }
+
+    function saveLocal() {
+      localStorage.setItem(storageKey, JSON.stringify(collectData()));
+      setStatus("로컬 브라우저 저장소에 저장했습니다.", "ok");
+    }
+
+    function loadLocal() {
+      const raw = localStorage.getItem(storageKey);
+      if (!raw) {
+        setStatus("저장된 내용이 없습니다.", "warn");
+        return;
+      }
+      applyData(JSON.parse(raw));
+      setStatus("저장된 내용을 불러왔습니다.", "ok");
+    }
+
+    function downloadJson() {
+      const data = JSON.stringify(collectData(), null, 2);
+      const blob = new Blob([data], { type: "application/json;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "naver-post-edit-copy.json";
+      a.click();
+      URL.revokeObjectURL(a.href);
+      setStatus("JSON 파일을 만들었습니다.", "ok");
+    }
+
+    function applyPlainText() {
+      const value = el.importText.value;
+      if (!value.trim()) {
+        setStatus("적용할 텍스트가 없습니다.", "warn");
+        return;
+      }
+      el.body.innerHTML = textToHtml(value);
+      setStatus("일반 텍스트를 본문에 적용했습니다.", "ok");
+      saveLocal();
+    }
+
+    function applyHtml() {
+      const value = el.importText.value;
+      if (!value.trim()) {
+        setStatus("적용할 HTML이 없습니다.", "warn");
+        return;
+      }
+      el.body.innerHTML = sanitizePastedHtml(value);
+      setStatus("HTML을 본문에 적용했습니다.", "ok");
+      saveLocal();
+    }
+
+    function applyJson() {
+      try {
+        const data = JSON.parse(el.importText.value);
+        applyData(data);
+        saveLocal();
+        setStatus("JSON 내용을 적용했습니다.", "ok");
+      } catch (error) {
+        setStatus(`JSON 형식을 확인해 주세요: ${error.message}`, "bad");
+      }
+    }
+
+    function copyText() {
+      const text = [
+        el.title.textContent.trim(),
+        "",
+        el.body.innerText.trim()
+      ].join("\n");
+      navigator.clipboard.writeText(text).then(
+        () => setStatus("제목과 본문 텍스트를 복사했습니다.", "ok"),
+        () => setStatus("클립보드 복사 권한을 확인해 주세요.", "warn")
+      );
+    }
+
+    function copyHtml() {
+      navigator.clipboard.writeText(el.body.innerHTML.trim()).then(
+        () => setStatus("본문 HTML을 복사했습니다.", "ok"),
+        () => setStatus("클립보드 복사 권한을 확인해 주세요.", "warn")
+      );
+    }
+
+    function handleBodyPaste(event) {
+      const clipboard = event.clipboardData;
+      if (!clipboard) return;
+      const html = clipboard.getData("text/html");
+      const text = clipboard.getData("text/plain");
+      if (!html && !text) return;
+      event.preventDefault();
+      const safe = html ? sanitizePastedHtml(html) : textToHtml(text);
+      document.execCommand("insertHTML", false, safe);
+      setStatus("붙여넣은 내용을 정리해서 본문에 넣었습니다.", "ok");
+    }
+
+    function clearBody() {
+      el.body.innerHTML = "";
+      saveLocal();
+      setStatus("본문을 비웠습니다.", "ok");
+    }
+
+    function resetAll() {
+      if (!confirm("현재 입력 내용을 초기화할까요?")) return;
+      localStorage.removeItem(storageKey);
+      applyData(template);
+      el.importText.value = "";
+      setStatus("초기화했습니다.", "ok");
+    }
+
+    function syncLinks() {
+      const sourceUrl = normalizeUrl(el.sourceUrlInput.value);
+      const frameUrl = normalizeUrl(el.frameUrlInput.value);
+      if (sourceUrl) {
+        el.sourceLink.href = sourceUrl;
+        el.sourceLink.textContent = sourceUrl.replace(/^https?:\/\//, "");
+      }
+      if (frameUrl) el.frameLink.href = frameUrl;
+    }
+
+    function togglePreview(on) {
+      document.body.classList.toggle("preview-lock", on);
+      [...document.querySelectorAll("[contenteditable]")].forEach(node => {
+        node.setAttribute("contenteditable", on ? "false" : "true");
+      });
+      setStatus(on ? "미리보기 모드입니다." : "편집 모드입니다.", "ok");
+    }
+
+    function findText() {
+      const query = el.search.value.trim();
+      if (!query) return;
+      window.find(query, false, false, true, false, false, false);
+    }
+
+    document.getElementById("printBtn").addEventListener("click", () => window.print());
+    document.getElementById("resetTopBtn").addEventListener("click", resetAll);
+    document.getElementById("resetTopBtn").addEventListener("dblclick", resetAll);
+    document.getElementById("copyTextBtn").addEventListener("click", copyText);
+    document.getElementById("downloadBtn").addEventListener("click", downloadJson);
+    document.getElementById("editBtn").addEventListener("click", () => togglePreview(false));
+    document.getElementById("previewBtn").addEventListener("click", () => togglePreview(true));
+    document.getElementById("copyHtmlBtn").addEventListener("click", copyHtml);
+    document.getElementById("clearBodyBtn").addEventListener("click", clearBody);
+    document.getElementById("syncCommentBtn").addEventListener("click", () => {
+      el.commentsMirror.textContent = el.comments.textContent.trim() || "0";
+      setStatus("댓글 수 표시를 맞췄습니다.", "ok");
+    });
+    document.getElementById("loadTemplateBtn").addEventListener("click", () => {
+      el.importText.value = JSON.stringify(template, null, 2);
+      setStatus("JSON 템플릿을 입력창에 넣었습니다.", "ok");
+    });
+    document.getElementById("applyTextBtn").addEventListener("click", applyPlainText);
+    document.getElementById("applyHtmlBtn").addEventListener("click", applyHtml);
+    document.getElementById("applyJsonBtn").addEventListener("click", applyJson);
+    document.getElementById("saveLocalBtn").addEventListener("click", saveLocal);
+    document.getElementById("loadLocalBtn").addEventListener("click", loadLocal);
+    el.sourceUrlInput.addEventListener("change", syncLinks);
+    el.frameUrlInput.addEventListener("change", syncLinks);
+    el.search.addEventListener("search", findText);
+    el.search.addEventListener("keydown", event => {
+      if (event.key === "Enter") findText();
+    });
+    el.body.addEventListener("paste", handleBodyPaste);
+    [el.title, el.author, el.date, el.views, el.comments, el.body].forEach(node => {
+      node.addEventListener("input", () => {
+        el.commentsMirror.textContent = el.comments.textContent.trim() || "0";
+      });
+      node.addEventListener("blur", saveLocal);
+    });
+
+    const importedPost = window.IMPORTED_POST || null;
+    applyData(importedPost || template);
+    try {
+      const saved = localStorage.getItem(storageKey);
+      if (!importedPost && saved) applyData(JSON.parse(saved));
+    } catch {
+      localStorage.removeItem(storageKey);
+    }
+    setStatus(importedPost ? "추출된 포스팅을 불러왔습니다. 바로 수정할 수 있습니다." : "준비되었습니다. 권한이 있는 본문을 붙여넣어 편집할 수 있습니다.", "ok");
+  </script>
+</body>
+</html>
